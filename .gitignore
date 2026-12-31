@@ -1,0 +1,13 @@
+# Gitignore settings for ESPHome
+/.esphome/
+/secrets.yaml
+**/__pycache__/
+*.pyc
+.tmp_*
+
+# Backup locali, foto e componenti non attivi (restano solo sul PC)
+/backup_ir_funzionante/
+/panamalar S06/
+/foto clima/
+/components/daikin_cnwired/
+/preview_daikin.html

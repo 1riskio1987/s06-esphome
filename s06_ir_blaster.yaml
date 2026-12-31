@@ -1,0 +1,154 @@
+esphome:
+  name: s06-ir-blaster
+  friendly_name: "S06 IR Blaster"
+  project:
+    name: "riskio87.s06-ir-blaster"
+    version: "2.2"
+
+bk72xx:
+  board: cbu
+
+external_components:
+  - source:
+      type: local
+      path: components
+
+web_server:
+  port: 80
+  version: 3
+  css_include: static/root_custom.css
+  js_include: static/root_custom.js
+
+logger:
+  level: DEBUG
+
+safe_mode:
+  num_attempts: 10
+  reboot_timeout: 5min
+
+api:
+  reboot_timeout: 0s
+  encryption:
+    key: !secret api_encryption_key
+  services:
+    - service: send_pronto
+      variables:
+        code: string
+      then:
+        - remote_transmitter.transmit_pronto:
+            data: !lambda "return code;"
+    - service: send_raw
+      variables:
+        timing: int[]
+      then:
+        - remote_transmitter.transmit_raw:
+            code: !lambda "return timing;"
+    - service: send_ir_code
+      variables:
+        index: int
+      then:
+        - lambda: "id(s06_ir_hub).send_code(index);"
+    - service: daikin_cmd
+      variables:
+        cmd: string
+      then:
+        - lambda: "id(s06_ir_hub).daikin_command(cmd);"
+    - service: daikin_turn_on
+      then:
+        - lambda: "id(s06_ir_hub).daikin_turn_on();"
+    - service: daikin_turn_off
+      then:
+        - lambda: "id(s06_ir_hub).daikin_turn_off();"
+    - service: daikin_set
+      variables:
+        power: bool
+        mode: string
+        fan: string
+        temp: int
+        swing: bool
+        turbo: bool
+        quiet: bool
+        sleep_mode: bool
+      then:
+        - lambda: "id(s06_ir_hub).daikin_set(power, mode, fan, temp, swing, turbo, quiet, sleep_mode);"
+
+ota:
+  platform: esphome
+  password: !secret ota_password
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  reboot_timeout: 15min
+  ap:
+    ssid: "S06 IR Blaster Fallback"
+  manual_ip:
+    static_ip: 192.168.1.200
+    gateway: 192.168.1.1
+    subnet: 255.255.255.0
+    dns1: 192.168.1.1
+  power_save_mode: none
+
+captive_portal:
+
+light:
+  - platform: status_led
+    name: "Status LED"
+    pin: GPIO24
+
+button:
+  - platform: restart
+    name: "Riavvia S06"
+
+binary_sensor:
+  - platform: gpio
+    name: "Button"
+    pin:
+      number: GPIO26
+      inverted: true
+      mode:
+        input: true
+        pullup: true
+  - platform: template
+    name: "Clima Acceso (Reale)"
+    lambda: "return id(s06_ir_hub).fan_running();"
+
+sensor:
+  - platform: template
+    name: "Ventola Clima (Hz)"
+    unit_of_measurement: "Hz"
+    update_interval: 2s
+    lambda: "return id(s06_ir_hub).fan_hz();"
+  - platform: wifi_signal
+    name: "Segnale WiFi"
+    update_interval: 30s
+  - platform: uptime
+    name: "Uptime"
+    update_interval: 30s
+
+text_sensor:
+  - platform: template
+    name: "Versione Firmware"
+    lambda: 'return {"2.2"};'
+    update_interval: 60s
+
+remote_receiver:
+  id: s06_receiver
+  pin:
+    number: GPIO8
+    inverted: true
+    mode:
+      input: true
+      pullup: true
+  dump: pronto
+  tolerance: 50%
+
+remote_transmitter:
+  id: s06_transmitter
+  pin: GPIO7
+  carrier_duty_percent: 50%
+
+s06_ir:
+  id: s06_ir_hub
+  receiver_id: s06_receiver
+  transmitter_id: s06_transmitter
