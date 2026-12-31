@@ -3,11 +3,15 @@
 /secrets.yaml
 **/__pycache__/
 *.pyc
+**/desktop.ini
 .tmp_*
 
-# Backup locali, foto e componenti non attivi (restano solo sul PC)
+# Backup locali e bozze non attive (restano solo sul PC)
 /backup_ir_funzionante/
-/panamalar S06/
 /foto clima/
 /components/daikin_cnwired/
 /preview_daikin.html
+
+# In "panamalar S06/" ignora binari e immagini extra, tieni solo le foto hardware
+/panamalar S06/*
+!/panamalar S06/photo_*.jpg

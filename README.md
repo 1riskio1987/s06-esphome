@@ -13,3 +13,12 @@ Firmware ESPHome personalizzato per **Panamalar S06** (BK7231N / `cbu`) con:
    esphome run s06_ir_blaster.yaml --device 192.168.1.200
    ```
 3. In Home Assistant: **Impostazioni → Dispositivi e servizi → Aggiungi integrazione → ESPHome** → host `192.168.1.200` + `api_encryption_key` da `secrets.yaml`.
+
+## Interfaccia Web
+![Dashboard ESPHome e Memorie](interfaccia/Screenshot%202026-12-31%20150008.png)
+![Telecomando Daikin WRC-HPC](interfaccia/Screenshot%202026-12-31%20150042.png)
+
+## Hardware S06 (BK7231N / CBU)
+![Panamalar S06 interno 1](panamalar%20S06/photo_2026-12-28_14-37-38.jpg)
+![Panamalar S06 interno 2](panamalar%20S06/photo_2026-12-28_14-38-16.jpg)
+
